@@ -102,7 +102,16 @@ export function matchAdvisories(manifest: ManifestEntry[], reportText: string): 
     }
   };
 
+  const lowerText = reportText.toLowerCase();
+  const mentionsPackage = (packageName: string) =>
+    new RegExp(`\\b${packageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lowerText);
+
+  // A manifest entry alone isn't enough to flag a specific report — a company
+  // having an old dependency somewhere doesn't mean THIS report is about it.
+  // Require the report text to actually reference the package before we
+  // auto-flag it; the manifest just confirms the version is really affected.
   for (const entry of manifest) {
+    if (!mentionsPackage(entry.name)) continue;
     for (const adv of allAdvisories) {
       if (adv.packageName.toLowerCase() !== entry.name) continue;
       if (adv.affectedBelow && !versionLessThan(entry.version, adv.affectedBelow)) continue;
@@ -110,13 +119,12 @@ export function matchAdvisories(manifest: ManifestEntry[], reportText: string): 
     }
   }
 
-  // Fallback: if nothing matched via the manifest, see if the report text itself
-  // names a package with a known advisory (lower-confidence signal, no version check).
+  // Fallback: if nothing matched via the manifest (e.g. the package isn't even
+  // declared), see if the report text itself names a package with a known
+  // advisory anyway — lower-confidence signal, no version confirmation.
   if (!best) {
-    const lowerText = reportText.toLowerCase();
     for (const adv of allAdvisories) {
-      const re = new RegExp(`\\b${adv.packageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
-      if (re.test(lowerText)) {
+      if (mentionsPackage(adv.packageName)) {
         consider({ advisory: adv, matchedPackage: adv.packageName, matchedVersion: null, confidence: "text-mention" });
       }
     }
