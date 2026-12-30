@@ -183,15 +183,63 @@ small reusable motion system (page-enter, badge-pop, skeleton loaders, toasts).
 
 ## 🤝 Contributing
 
-Issues and PRs welcome — please open an issue first for anything non-trivial.
+Issues and pull requests are welcome — this is a small enough project that the process stays simple,
+but a few conventions keep it consistent:
 
-**→ [Full contributing guide](CONTRIBUTING.md)**.
+- **Open an issue first** for anything non-trivial (a new feature, a behavior change, a new
+  dependency) so the approach can be discussed before code is written. A straightforward bug fix or
+  small improvement can go straight to a PR.
+- **Check [docs/ROADMAP.md](docs/ROADMAP.md) before starting** — your idea might already be scoped
+  out there with notes on what it would take, which can save you from duplicating that thinking.
+- **Both `tsc` builds must pass clean** before a PR is opened: `cd backend && npm run build` and
+  `cd frontend && npm run build` (the latter runs `tsc -b` then `vite build`). No new TypeScript
+  errors, no `any` where a real type is available.
+- **The analysis layer stays local/offline** — `backend/src/analysis/*` deliberately makes zero
+  external API calls (see [Architecture](docs/ARCHITECTURE.md)), so PRs shouldn't introduce a
+  required third-party service there without a prior discussion.
+- **Badge colors live in exactly one place** — `frontend/src/components/Badges.tsx` — following the
+  semantic-color rules in [docs/DESIGN.md](docs/DESIGN.md) (green = good/active, amber = caution,
+  red = brand accent + critical/negative, never ad-hoc colors on a page).
+- **Heuristics should explain themselves** — a duplicate check, severity suggestion, or quality
+  score should return *why* it reached its conclusion (a similarity score, matched keywords, a list
+  of flags), not just a bare verdict, so the UI can show its work.
+- A typical workflow:
+  ```bash
+  git checkout -b feature/your-feature
+  # make your changes, then verify both builds:
+  cd backend && npm run build
+  cd frontend && npm run build
+  git add -A && git commit -m "Add: your feature"
+  git push origin feature/your-feature
+  # then open a PR against main
+  ```
+- **Filing a bug?** Include what you did, what you expected, what happened instead, your Node
+  version (`node -v`) and OS, and whether it reproduces on a fresh clone with a fresh
+  `backend/dev.db` or only after a specific sequence of actions.
+
+**→ [Full contributing guide](CONTRIBUTING.md)** for the complete walkthrough.
 
 <br />
 
 ## 📄 License
 
-[MIT](LICENSE) — do whatever you like with it.
+This project is licensed under the **MIT License** — one of the most permissive open-source
+licenses available. In plain terms, that means you're free to:
+
+- ✅ **Use it** commercially or privately, for any purpose.
+- ✅ **Copy, modify, and merge** it into your own projects.
+- ✅ **Distribute** your own copies or modified versions.
+- ✅ **Sublicense** it as part of a larger work.
+
+The only real condition is that the original copyright notice and the license text must be kept
+with any substantial copy of the source. There's no warranty of any kind — the software is provided
+"as is," and the authors aren't liable for anything that goes wrong from using it (standard language
+for MIT, present in the [full license text](LICENSE)).
+
+In short: this is as close to "do whatever you want with it" as an open-source license gets, with no
+copyleft requirement to open-source *your* derivative work in return (unlike, say, GPL).
+
+**→ [Full license text](LICENSE)**.
 
 <br />
 
