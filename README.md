@@ -43,6 +43,7 @@ and triage happens in the open.
 | **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)** | Annotated folder tree + "where do I change X" table |
 | **[docs/DESIGN.md](docs/DESIGN.md)** | Color system, typography, the motion/animation utility classes |
 | **[docs/ROADMAP.md](docs/ROADMAP.md)** | What's intentionally left out, and what it'd take to add it |
+| **[docs/SECURITY.md](docs/SECURITY.md)** | Real security gaps found & fixed during development, and what's still open |
 | **[CONTRIBUTING.md](CONTRIBUTING.md)** | How to propose changes, dev conventions, bug report template |
 | **[LICENSE](LICENSE)** | MIT |
 
@@ -169,6 +170,20 @@ Payments, real LLM-backed triage, image OCR, email notifications, an admin UI, r
 and production deployment config are all intentionally out of scope for this MVP.
 
 **→ [Full roadmap](docs/ROADMAP.md)** for what each would take to add.
+
+<br />
+
+## 🔒 Security
+
+Parameterized SQL everywhere, hashed passwords, Zod validation on every write route, and ownership
+checks on every mutating endpoint. A few real gaps were also found and fixed during development —
+a path-traversal hole in attachment uploads, draft/closed programs (and their dependency manifest)
+being publicly readable by id, a live-preview endpoint missing the same active-program check as the
+real submit route, and a weak/hardcoded JWT fallback secret — each verified with an actual exploit
+attempt before and after the fix.
+
+**→ [Full security notes](docs/SECURITY.md)** — what was found, how it was fixed, how it was
+verified, and what's still intentionally open for this MVP.
 
 <br />
 

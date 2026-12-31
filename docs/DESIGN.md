@@ -65,4 +65,4 @@ route gets a red underline automatically — no manual "is this the active page"
 across pages.
 
 ---
-[&larr; Back to README](../README.md) · [Project structure &larr;](PROJECT_STRUCTURE.md) · [Roadmap &rarr;](ROADMAP.md)
+[&larr; Back to README](../README.md) · [Project structure &larr;](PROJECT_STRUCTURE.md) · [Security &rarr;](SECURITY.md)

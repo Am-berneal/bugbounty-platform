@@ -2,8 +2,35 @@ import "./db"; // ensure schema is created on boot
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import fs from "fs";
+import path from "path";
+import { randomBytes } from "node:crypto";
 
 dotenv.config();
+
+// If there's no real JWT secret configured yet (fresh clone, first run), generate
+// a strong one and persist it to backend/.env — rather than silently signing
+// every token with a hardcoded fallback that's the same on every install and
+// sitting in plain sight in this repo's history.
+const secretLooksWeak =
+  !process.env.JWT_SECRET ||
+  process.env.JWT_SECRET.length < 32 ||
+  /change.?me|secret|password|changeme/i.test(process.env.JWT_SECRET);
+if (secretLooksWeak) {
+  const envPath = path.join(__dirname, "..", ".env");
+  const generated = randomBytes(48).toString("hex");
+  const existing = fs.existsSync(envPath) ? fs.readFileSync(envPath, "utf-8") : "";
+  const withoutOldSecret = existing
+    .split("\n")
+    .filter((line) => !/^JWT_SECRET=/.test(line))
+    .join("\n");
+  fs.writeFileSync(
+    envPath,
+    `${withoutOldSecret}${withoutOldSecret && !withoutOldSecret.endsWith("\n") ? "\n" : ""}JWT_SECRET="${generated}"\n`
+  );
+  process.env.JWT_SECRET = generated;
+  console.log("Generated a new JWT_SECRET and saved it to backend/.env");
+}
 
 import authRouter from "./routes/auth";
 import programsRouter from "./routes/programs";

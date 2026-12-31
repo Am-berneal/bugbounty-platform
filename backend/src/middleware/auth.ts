@@ -1,8 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { randomBytes } from "node:crypto";
 import { AuthUser, Role } from "../types";
 
-const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-change-me";
+// index.ts generates and persists a real JWT_SECRET to backend/.env before this
+// module is ever required. This in-memory fallback only exists so importing this
+// file directly (e.g. in a test) doesn't crash — it is deliberately NOT a fixed
+// string, so it can never be a known value to sign/verify against in production.
+const JWT_SECRET = process.env.JWT_SECRET || randomBytes(48).toString("hex");
 
 export interface AuthedRequest extends Request {
   user?: AuthUser;

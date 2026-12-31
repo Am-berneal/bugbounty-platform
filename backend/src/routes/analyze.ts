@@ -28,6 +28,13 @@ router.post("/report-preview", requireAuth, requireRole("HACKER"), (req: AuthedR
 
   const program = db.prepare("SELECT * FROM programs WHERE id = ?").get(programId) as any;
   if (!program) return res.status(404).json({ error: "Program not found" });
+  // Mirror the same active-program gate as POST /reports — without it, this
+  // endpoint would let any hacker probe a draft/paused/closed program for other
+  // hackers' report titles/status and the program's manifest-derived advisory
+  // data, even though submitting to it is (correctly) already blocked.
+  if (program.status !== "ACTIVE") {
+    return res.status(400).json({ error: "This program is not currently accepting reports" });
+  }
 
   const combinedText = `${title} ${description} ${stepsToReproduce}`;
 

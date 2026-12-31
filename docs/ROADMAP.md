@@ -44,4 +44,4 @@ These aren't committed to, just natural next steps if the project grew:
 Have an idea or found a gap not listed here? Open an issue — see [Contributing](../CONTRIBUTING.md).
 
 ---
-[&larr; Back to README](../README.md) · [Design &larr;](DESIGN.md) · [Contributing &rarr;](../CONTRIBUTING.md)
+[&larr; Back to README](../README.md) · [Security &larr;](SECURITY.md) · [Contributing &rarr;](../CONTRIBUTING.md)

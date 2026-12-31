@@ -57,7 +57,11 @@ Requires a **Company** JWT. Returns *all* of that company's programs regardless 
 annotated with a live `reportCount`.
 
 ### `GET /api/programs/:id`
-Public. 404 if not found.
+Public, but scoped: returns `404` if the program doesn't exist **or** if it exists but isn't
+`ACTIVE` and the requester isn't the owning company/admin (same response either way, so program ids
+can't be used to probe for unpublished or retired programs). The response never includes
+`dependencyManifest` unless the requester is the owning company or an admin — see
+[Security notes](SECURITY.md#2-draftpausedclosed-programs-and-their-dependency-manifest-were-publicly-readable-by-id).
 
 ### `GET /api/programs/:id/responsiveness`
 Public. USP 2 — returns the aggregated engagement/responsiveness score for the program:
@@ -156,7 +160,8 @@ Requires auth + access. `{ "body": "..." }`. A company/admin comment also counts
 ### `POST /api/analyze/report-preview`
 Requires **Hacker**. Same inputs as creating a report (`programId`, `title`, `description`,
 `stepsToReproduce`), but **nothing is persisted** — this is what powers the "Automated checks" panel
-while typing.
+while typing. `400` if the program isn't `ACTIVE` (same gate as `POST /reports` — see
+[Security notes](SECURITY.md#3-the-live-automated-checks-preview-endpoint-had-no-active-program-gate)).
 ```jsonc
 // Response
 {

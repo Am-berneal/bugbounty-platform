@@ -11,20 +11,25 @@ const router = Router();
 const UPLOAD_DIR = path.join(__dirname, "..", "..", "uploads");
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-const ALLOWED_MIME = new Set([
-  "application/pdf",
-  "image/png",
-  "image/jpeg",
-  "image/gif",
-  "image/webp",
-  "text/plain",
-]);
+// The on-disk extension is derived from the *validated* mimetype, never from the
+// client-supplied original filename — path.extname() on an attacker-controlled
+// name (e.g. "a.png/../../../../etc/cron.d/x") can smuggle "/" and ".." straight
+// into the stored filename, letting multer write the upload outside UPLOAD_DIR.
+const EXT_BY_MIME: Record<string, string> = {
+  "application/pdf": ".pdf",
+  "image/png": ".png",
+  "image/jpeg": ".jpg",
+  "image/gif": ".gif",
+  "image/webp": ".webp",
+  "text/plain": ".txt",
+};
+const ALLOWED_MIME = new Set(Object.keys(EXT_BY_MIME));
 
 const upload = multer({
   storage: multer.diskStorage({
     destination: UPLOAD_DIR,
     filename: (_req, file, cb) => {
-      const safeExt = path.extname(file.originalname).slice(0, 10);
+      const safeExt = EXT_BY_MIME[file.mimetype] ?? "";
       cb(null, `${newId("att")}${safeExt}`);
     },
   }),

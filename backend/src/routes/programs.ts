@@ -11,6 +11,19 @@ function serializeProgram<T extends { openTriageMode?: number | boolean }>(row: 
   return { ...row, openTriageMode: !!row.openTriageMode };
 }
 
+// The dependency manifest is used server-side for the known-vulnerability engine
+// (USP 1) and blast-radius fan-out (USP 3) — it's not meant to be public, since it
+// can reveal a company's exact internal stack/versions. Strip it from any response
+// the owning company (or an admin) didn't ask for themselves.
+function stripManifestForPublic<T extends { dependencyManifest?: string | null }>(row: T): T {
+  const { dependencyManifest, ...rest } = row;
+  return rest as T;
+}
+
+function isOwnerOrAdmin(program: { companyUserId: string }, user?: { id: string; role: string }) {
+  return !!user && (user.role === "ADMIN" || user.id === program.companyUserId);
+}
+
 // Public: list active programs (or, if a company is authed, their own programs of any status)
 router.get("/", optionalAuth, (req: AuthedRequest, res) => {
   const mine = req.query.mine === "true";
@@ -36,19 +49,29 @@ router.get("/", optionalAuth, (req: AuthedRequest, res) => {
        WHERE p.status = 'ACTIVE' ORDER BY p.createdAt DESC`
     )
     .all();
-  res.json((rows as any[]).map(serializeProgram));
+  res.json((rows as any[]).map((r) => stripManifestForPublic(serializeProgram(r))));
 });
 
-router.get("/:id", optionalAuth, (req, res) => {
+router.get("/:id", optionalAuth, (req: AuthedRequest, res) => {
   const row = db
     .prepare(
       `SELECT p.*, u.companyName, u.name as companyContactName
        FROM programs p JOIN users u ON u.id = p.companyUserId
        WHERE p.id = ?`
     )
-    .get(String(req.params.id));
+    .get(String(req.params.id)) as any;
   if (!row) return res.status(404).json({ error: "Program not found" });
-  res.json(serializeProgram(row as any));
+
+  const owner = isOwnerOrAdmin(row, req.user);
+  // A draft/paused/closed program (and its dependency manifest) is only visible
+  // to its owning company or an admin — everyone else gets the same 404 a
+  // nonexistent id would, so program ids can't be used to probe unpublished or
+  // retired programs, and the manifest never leaks to a non-owner at all.
+  if (row.status !== "ACTIVE" && !owner) {
+    return res.status(404).json({ error: "Program not found" });
+  }
+  const serialized = serializeProgram(row);
+  res.json(owner ? serialized : stripManifestForPublic(serialized));
 });
 
 // USP 2 — public responsiveness/trust score for a program, aggregated from the
