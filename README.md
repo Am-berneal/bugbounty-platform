@@ -114,12 +114,15 @@ write-up for each](docs/USPS.md)**.
 
 ## 🖼️ Screenshots
 
-> Drop PNGs into [`docs/screenshots/`](docs/screenshots/) and reference them here, e.g.
-> `![Triage Queue](docs/screenshots/triage-queue.png)`.
-
 | Home | Triage Queue | Program Detail |
 |---|---|---|
-| _add screenshot_ | _add screenshot_ | _add screenshot_ |
+| [![Home](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Triage Queue](docs/screenshots/triage-queue.png)](docs/screenshots/triage-queue.png) | [![Program Detail](docs/screenshots/program-detail.png)](docs/screenshots/program-detail.png) |
+
+| Your Programs | My Reports | Report Detail |
+|---|---|---|
+| [![Your Programs](docs/screenshots/company-dashboard.png)](docs/screenshots/company-dashboard.png) | [![My Reports](docs/screenshots/my-reports.png)](docs/screenshots/my-reports.png) | [![Report Detail](docs/screenshots/report-detail-hacker.png)](docs/screenshots/report-detail-hacker.png) |
+
+<sub>More in [`docs/screenshots/`](docs/screenshots/) — login, register, programs list, and the company-side report/triage view.</sub>
 
 <br />
 
